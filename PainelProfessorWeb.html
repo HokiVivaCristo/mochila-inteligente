@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mochila Inteligente & Conecta Inclusão — Portal Web do Professor</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen">
+
+    <div id="toast" class="hidden fixed bottom-5 right-5 bg-slate-900 text-white px-5 py-3.5 rounded-xl text-sm font-medium shadow-2xl border border-slate-700 z-50 flex items-center gap-2.5">
+        <i class="fa-solid fa-circle-check text-emerald-400"></i>
+        <span id="toast-msg"></span>
+    </div>
+
+    <div id="tela-login" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-indigo-900 via-blue-900 to-slate-900">
+        <div class="bg-white w-full max-w-4xl rounded-3xl shadow-2xl overflow-hidden grid grid-cols-1 md:grid-cols-5 border border-slate-200/20">
+            
+            <div class="bg-indigo-700 text-white p-8 md:col-span-2 flex flex-col justify-between relative overflow-hidden">
+                <div class="relative z-10">
+                    <div class="w-12 h-12 bg-white/15 backdrop-blur-sm rounded-2xl flex items-center justify-center text-2xl mb-6 border border-white/20">
+                        <i class="fa-solid fa-chalkboard-user"></i>
+                    </div>
+                    <h1 class="text-2xl font-bold leading-snug">Portal Docente & Gestão</h1>
+                    <p class="text-indigo-200 text-xs mt-2 leading-relaxed">
+                        Conecta Inclusão & Mochila Inteligente — Organize os materiais das suas turmas e acompanhe recursos de acessibilidade escolar.
+                    </p>
+                </div>
+
+                <div class="relative z-10 mt-8 pt-6 border-t border-indigo-500/40 space-y-2">
+                    <p class="text-[11px] uppercase tracking-wider text-indigo-300 font-semibold">Equipe 8 • Engenharia de Software</p>
+                    <p class="text-xs text-indigo-100 leading-relaxed">
+                        Arthur Luiz • Ádyla Rafelle • Ayrlla Mikaelle • Gabriel Costa • José Elias • Leandro Miguel • Luan Felipe
+                    </p>
+                </div>
+
+                <div class="absolute -bottom-16 -right-16 w-48 h-48 bg-indigo-500/30 rounded-full blur-2xl"></div>
+            </div>
+
+            <div class="p-8 md:col-span-3 bg-white flex flex-col justify-center">
+                <div class="mb-6">
+                    <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-3 py-1 rounded-full">
+                        Área Restrita ao Professor
+                    </span>
+                    <h2 class="text-xl font-bold text-slate-800 mt-3">Bem-vindo(a), Professor(a)!</h2>
+                    <p class="text-xs text-slate-500 mt-1">Selecione seu perfil docente ou informe seus dados para entrar.</p>
+                </div>
+
+                <form onsubmit="fazerLogin(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1.5">Perfil Docente (Acesso Rápido)</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                                <i class="fa-solid fa-user-tie"></i>
+                            </span>
+                            <select id="login-prof" onchange="preencherDadosProf()" required class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm text-slate-700 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition">
+                                <option value="Prof. Evandro|Matemática">Prof. Evandro — Matemática</option>
+                                <option value="Prof. Reginald|Programação">Prof. Reginald — Programação</option>
+                                <option value="Prof. Luciano|Programação">Prof. Luciano — Programação</option>
+                                <option value="Prof. André|Programação">Prof. André — Programação</option>
+                                <option value="Prof. Marcos|Logística">Prof. Marcos — Logística</option>
+                                <option value="Prof. Fabrício|Logística">Prof. Fabrício — Logística</option>
+                                <option value="Profa. Marilene|Português">Profa. Marilene — Português</option>
+                                <option value="Prof. Cleybson|Geografia">Prof. Cleybson — Geografia</option>
+                                <option value="Profa. Ana Mendonça|História">Profa. Ana Mendonça — História</option>
+                                <option value="Prof. Fabrício|Administração">Prof. Fabrício — Administração</option>
+                                <option value="outro">Outro Professor (Digitar nome e matéria)...</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div id="campos-outro-prof" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3 p-3.5 bg-slate-50 rounded-xl border border-slate-200">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Nome do Professor</label>
+                            <input type="text" id="custom-prof-nome" placeholder="Ex: Prof. Marcos" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-indigo-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Sua Disciplina</label>
+                            <input type="text" id="custom-prof-materia" placeholder="Ex: História" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-indigo-500 outline-none">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1.5">Senha Institucional</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                                <i class="fa-solid fa-lock"></i>
+                            </span>
+                            <input type="password" id="login-senha" value="1234" required class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm text-slate-700 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl shadow-md hover:shadow-lg transition flex items-center justify-center gap-2 text-sm mt-2">
+                        <span>Acessar Painel do Professor</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </form>
+            </div>
+
+        </div>
+    </div>
+
+    <div id="painel-sistema" class="hidden min-h-screen flex flex-col">
+        <header class="bg-indigo-700 text-white shadow-md">
+            <div class="max-w-6xl mx-auto px-4 py-4 flex flex-wrap justify-between items-center gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="bg-white/15 p-2.5 rounded-xl text-lg">
+                        <i class="fa-solid fa-chalkboard-user"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-lg font-bold leading-tight">Portal Web do Professor — Mochila Inteligente</h1>
+                        <p id="info-prof-logado" class="text-xs text-indigo-200 mt-0.5">Logado como: Professor</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="resetarSistema()" class="bg-indigo-800 hover:bg-indigo-900 border border-indigo-500/40 text-white px-3 py-2 rounded-xl text-xs font-medium transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-rotate-left"></i> Restaurar Padrão
+                    </button>
+                    <button onclick="sairLogin()" class="bg-rose-600 hover:bg-rose-700 text-white px-3.5 py-2 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 shadow-sm">
+                        <i class="fa-solid fa-right-from-bracket"></i> Sair / Trocar Professor
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <main class="flex-1 max-w-6xl w-full mx-auto p-4 md:p-6 space-y-6">
+            <div class="flex flex-wrap gap-2 bg-white p-1.5 rounded-2xl shadow-sm border border-slate-200 w-fit">
+                <button id="btn-tab-aulas" onclick="trocarAba('aulas')" class="px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white shadow-sm transition flex items-center gap-2">
+                    <i class="fa-solid fa-book-open"></i> Materiais das Turmas
+                </button>
+                <button id="btn-tab-apoio" onclick="trocarAba('apoio')" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition flex items-center gap-2">
+                    <i class="fa-solid fa-hand-holding-heart"></i> Recursos de Inclusão & Empréstimos
+                </button>
+            </div>
+
+            <div id="aba-aulas" class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-4 h-fit">
+                    <h2 class="text-base font-bold text-slate-800 flex items-center gap-2 border-b border-slate-100 pb-3">
+                        <i class="fa-solid fa-plus-circle text-indigo-600"></i> Nova Lista de Materiais
+                    </h2>
+                    
+                    <div class="bg-indigo-50 border border-indigo-100 p-3.5 rounded-xl text-xs text-indigo-900 space-y-1">
+                        <div><span class="font-semibold text-indigo-600">Docente:</span> <span id="box-nome-prof" class="font-bold"></span></div>
+                        <div><span class="font-semibold text-indigo-600">Disciplina:</span> <span id="box-materia-prof" class="font-bold"></span></div>
+                        <div><span class="font-semibold text-indigo-600">Curso Vinculado:</span> <span id="box-curso-prof" class="font-bold"></span></div>
+                    </div>
+
+                    <form onsubmit="cadastrarAula(event)" class="space-y-3.5 text-xs">
+                        <div>
+                            <label class="block font-semibold text-slate-700 mb-1">Escolha a Turma</label>
+                            <select id="turma-aula" required class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none"></select>
+                        </div>
+                        <div>
+                            <label class="block font-semibold text-slate-700 mb-1">Data da Aula</label>
+                            <input type="date" id="data-aula" required class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block font-semibold text-slate-700 mb-1">Materiais Necessários (separe por vírgula)</label>
+                            <textarea id="materiais" rows="3" required placeholder="Ex: Livro Didático, Calculadora, Régua" class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none"></textarea>
+                        </div>
+                        <button type="submit" class="w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl shadow transition flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-paper-plane"></i> Publicar para a Turma
+                        </button>
+                    </form>
+                </div>
+
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 lg:col-span-2 space-y-4">
+                    <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+                        <h2 class="text-base font-bold text-slate-800">Aulas Publicadas por Turma</h2>
+                        <span id="badge-conexao" class="text-[11px] bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-1 rounded-full font-semibold">
+                            <i class="fa-solid fa-circle-check mr-1"></i> Sincronizado
+                        </span>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead>
+                                <tr class="bg-slate-50 text-slate-500 uppercase text-[11px] border-b border-slate-200">
+                                    <th class="p-3 rounded-tl-lg">Turma</th>
+                                    <th class="p-3">Matéria / Prof.</th>
+                                    <th class="p-3">Data</th>
+                                    <th class="p-3">Materiais</th>
+                                    <th class="p-3 text-center rounded-tr-lg">Ação</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabela-aulas" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div id="aba-apoio" class="hidden space-y-6">
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-4">
+                        <h2 class="text-base font-bold text-slate-800 border-b border-slate-100 pb-3">Cadastrar Recurso da Escola</h2>
+                        <form onsubmit="cadastrarRecurso(event)" class="space-y-3 text-xs">
+                            <div>
+                                <label class="block font-semibold text-slate-700 mb-1">Nome do Equipamento</label>
+                                <input type="text" id="rec-nome" required placeholder="Ex: Lupa Eletrônica" class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-indigo-500">
+                            </div>
+                            <div>
+                                <label class="block font-semibold text-slate-700 mb-1">Categoria / Apoio</label>
+                                <input type="text" id="rec-tipo" required placeholder="Ex: Baixa Visão" class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-indigo-500">
+                            </div>
+                            <button type="submit" class="w-full py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl transition">
+                                Adicionar Equipamento
+                            </button>
+                        </form>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 lg:col-span-2 space-y-4">
+                        <h2 class="text-base font-bold text-slate-800 border-b border-slate-100 pb-3">Equipamentos Disponíveis na Escola</h2>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse text-xs">
+                                <thead>
+                                    <tr class="bg-slate-50 text-slate-500 uppercase text-[11px] border-b border-slate-200">
+                                        <th class="p-3">Equipamento</th>
+                                        <th class="p-3">Categoria</th>
+                                        <th class="p-3">Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tabela-recursos" class="divide-y divide-slate-100"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-4">
+                    <h2 class="text-base font-bold text-slate-800 border-b border-slate-100 pb-3">Solicitações de Empréstimo dos Estudantes</h2>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead>
+                                <tr class="bg-slate-50 text-slate-500 uppercase text-[11px] border-b border-slate-200">
+                                    <th class="p-3">Protocolo</th>
+                                    <th class="p-3">Estudante</th>
+                                    <th class="p-3">Equipamento</th>
+                                    <th class="p-3">Situação</th>
+                                    <th class="p-3">Controle</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabela-pedidos" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const API_URL = window.location.protocol.startsWith('http') ? '' : 'http://localhost:8080';
+        const STORAGE_KEY = 'equipe8_projeto_final';
+        const canalSinc = ('BroadcastChannel' in window) ? new BroadcastChannel('conecta_inclusao_sync') : null;
+        let professorAtual = { nome: '', materia: '' };
+
+        const TODAS_TURMAS = [
+            { grupo: "1º Ano", turma: "1 A - TDS", curso: "TDS" },
+            { grupo: "1º Ano", turma: "1 B - TDS", curso: "TDS" },
+            { grupo: "1º Ano", turma: "1 A - LOG", curso: "LOG" },
+            { grupo: "1º Ano", turma: "1 A - ADM", curso: "ADM" },
+            { grupo: "2º Ano", turma: "2 A - TDS", curso: "TDS" },
+            { grupo: "2º Ano", turma: "2 B - TDS", curso: "TDS" },
+            { grupo: "2º Ano", turma: "2 A - LOG", curso: "LOG" },
+            { grupo: "2º Ano", turma: "2 A - ADM", curso: "ADM" },
+            { grupo: "3º Ano", turma: "3 A - TDS", curso: "TDS" },
+            { grupo: "3º Ano", turma: "3 B - TDS", curso: "TDS" },
+            { grupo: "3º Ano", turma: "3 A - LOG", curso: "LOG" },
+            { grupo: "3º Ano", turma: "3 B - LOG", curso: "LOG" }
+        ];
+
+        function obterCursoDaMateria(materia) {
+            const m = (materia || '').toLowerCase();
+            if (m.includes('program')) return 'TDS';
+            if (m.includes('logíst') || m.includes('logist')) return 'LOG';
+            if (m.includes('administra')) return 'ADM';
+            return 'TODOS';
+        }
+
+        function materiaCompativelComTurma(materia, turma) {
+            const cursoMateria = obterCursoDaMateria(materia);
+            if (cursoMateria === 'TODOS') return true;
+            return (turma || '').toUpperCase().includes(cursoMateria);
+        }
+
+        function atualizarSelectTurmasProfessor() {
+            const sel = document.getElementById('turma-aula');
+            const cursoPermitido = obterCursoDaMateria(professorAtual.materia);
+            const turmasFiltradas = TODAS_TURMAS.filter(t => cursoPermitido === 'TODOS' || t.curso === cursoPermitido);
+
+            const grupos = ["1º Ano", "2º Ano", "3º Ano"];
+            sel.innerHTML = grupos.map(g => {
+                const itens = turmasFiltradas.filter(t => t.grupo === g);
+                if (itens.length === 0) return '';
+                return `<optgroup label="${g}">${itens.map(t => `<option value="${t.turma}">${t.turma}</option>`).join('')}</optgroup>`;
+            }).join('');
+        }
+
+        const dadosPadrao = {
+            aulas: [
+                {
+                    id: 1,
+                    turma: "1 A - TDS",
+                    professor: "Prof. Evandro",
+                    materia: "Matemática",
+                    data: "2026-11-30",
+                    itens: [
+                        { nome: "Livro de Matemática", ok: true },
+                        { nome: "Calculadora", ok: false },
+                        { nome: "Régua 30cm", ok: false }
+                    ]
+                },
+                {
+                    id: 2,
+                    turma: "2 A - LOG",
+                    professor: "Prof. Marcos",
+                    materia: "Logística",
+                    data: "2026-11-30",
+                    itens: [
+                        { nome: "Planilha de Estoque Impressa", ok: false },
+                        { nome: "Caderno de Anotações", ok: false }
+                    ]
+                },
+                {
+                    id: 3,
+                    turma: "1 A - TDS",
+                    professor: "Prof. Reginald",
+                    materia: "Programação",
+                    data: "2026-11-30",
+                    itens: [
+                        { nome: "Notebook ou Caderno de Algoritmos", ok: false },
+                        { nome: "Lista de Exercícios Java", ok: false }
+                    ]
+                },
+                {
+                    id: 4,
+                    turma: "1 A - ADM",
+                    professor: "Prof. Fabrício",
+                    materia: "Administração",
+                    data: "2026-11-30",
+                    itens: [
+                        { nome: "Estudo de Caso Empresarial", ok: false },
+                        { nome: "Calculadora Financeira", ok: false }
+                    ]
+                }
+            ],
+            recursos: [
+                { id: 1, nome: "Calculadora Sonora", tipo: "Deficiência Visual", livre: true },
+                { id: 2, nome: "Apostila Fonte Ampliada", tipo: "Baixa Visão", livre: true },
+                { id: 3, nome: "Fone Abafador de Ruído", tipo: "TEA / Sensibilidade", livre: true }
+            ],
+            servicos: [
+                { nome: "Sala de Atendimento (AEE)", local: "Sala 04 - Bloco B", horario: "08h às 17h" },
+                { nome: "Monitoria Escolar", local: "Biblioteca", horario: "14h às 16h" }
+            ],
+            pedidos: []
+        };
+
+        function lerLocal() {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (!raw) {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(dadosPadrao));
+                return JSON.parse(JSON.stringify(dadosPadrao));
+            }
+            return JSON.parse(raw);
+        }
+
+        function salvarLocal(db, avisarCanal = true) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+            if (avisarCanal && canalSinc) {
+                canalSinc.postMessage(db);
+            }
+            renderizarComDados(db);
+        }
+
+        async function chamarAPI(rota, params = null) {
+            try {
+                const opts = params ? {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+                    body: new URLSearchParams(params).toString()
+                } : { method: 'GET' };
+
+                const res = await fetch(API_URL + rota, opts);
+                const data = await res.json();
+                if (!res.ok) {
+                    notificar(data.erro || "Erro na operação.");
+                    return null;
+                }
+                document.getElementById('badge-conexao').innerHTML = '<i class="fa-solid fa-server mr-1"></i> Conectado ao Java';
+                salvarLocal(data);
+                return data;
+            } catch (e) {
+                document.getElementById('badge-conexao').innerHTML = '<i class="fa-solid fa-bolt mr-1"></i> Sincronizado (Navegador)';
+                const db = lerLocal();
+
+                if (rota === '/api/reset') {
+                    const novo = JSON.parse(JSON.stringify(dadosPadrao));
+                    salvarLocal(novo);
+                    return novo;
+                }
+                if (rota === '/api/aulas/criar' && params) {
+                    if (!materiaCompativelComTurma(params.materia, params.turma)) {
+                        notificar(`A disciplina ${params.materia} não pertence à turma ${params.turma}!`);
+                        return null;
+                    }
+                    const lista = params.itens.split(',').map(x => x.trim()).filter(x => x !== '').map(nome => ({ nome, ok: false }));
+                    db.aulas.push({
+                        id: Date.now(),
+                        turma: params.turma,
+                        professor: params.professor,
+                        materia: params.materia,
+                        data: params.data,
+                        itens: lista
+                    });
+                    salvarLocal(db);
+                } else if (rota === '/api/aulas/excluir' && params) {
+                    db.aulas = db.aulas.filter(a => a.id != params.id);
+                    salvarLocal(db);
+                } else if (rota === '/api/recursos/criar' && params) {
+                    db.recursos.push({ id: db.recursos.length + 1, nome: params.nome, tipo: params.tipo, livre: true });
+                    salvarLocal(db);
+                } else if (rota === '/api/pedidos/aprovar' && params) {
+                    const ped = db.pedidos.find(p => p.id == params.id);
+                    if (ped) {
+                        const eq = db.recursos.find(r => r.id == ped.recursoId);
+                        if (eq && eq.livre) {
+                            eq.livre = false;
+                            ped.status = 'Emprestado';
+                            salvarLocal(db);
+                        } else {
+                            notificar("Equipamento já está emprestado!");
+                            return null;
+                        }
+                    }
+                } else if (rota === '/api/pedidos/devolver' && params) {
+                    const ped = db.pedidos.find(p => p.id == params.id);
+                    if (ped) {
+                        const eq = db.recursos.find(r => r.id == ped.recursoId);
+                        if (eq) eq.livre = true;
+                        ped.status = 'Devolvido';
+                        salvarLocal(db);
+                    }
+                } else {
+                    renderizarComDados(db);
+                }
+                return db;
+            }
+        }
+
+        async function resetarSistema() {
+            await chamarAPI('/api/reset', {});
+            notificar("Dados restaurados!");
+        }
+
+        window.addEventListener('storage', () => renderizarComDados(lerLocal()));
+        if (canalSinc) {
+            canalSinc.onmessage = (ev) => {
+                if (ev.data) salvarLocal(ev.data, false);
+            };
+        }
+
+        let ultimoEstadoJSON = '';
+        setInterval(() => {
+            if (!document.getElementById('painel-sistema').classList.contains('hidden')) {
+                fetch(API_URL + '/api/dados')
+                    .then(r => r.ok ? r.json() : null)
+                    .then(data => {
+                        if (data) {
+                            const atual = JSON.stringify(data);
+                            if (atual !== ultimoEstadoJSON) {
+                                ultimoEstadoJSON = atual;
+                                document.getElementById('badge-conexao').innerHTML = '<i class="fa-solid fa-server mr-1"></i> Conectado ao Java';
+                                salvarLocal(data);
+                            }
+                        }
+                    })
+                    .catch(() => {});
+            }
+        }, 2500);
+
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('data-aula').valueAsDate = new Date();
+            chamarAPI('/api/dados');
+        });
+
+        function preencherDadosProf() {
+            const val = document.getElementById('login-prof').value;
+            const boxOutro = document.getElementById('campos-outro-prof');
+            if (val === 'outro') {
+                boxOutro.classList.remove('hidden');
+            } else {
+                boxOutro.classList.add('hidden');
+            }
+        }
+
+        function fazerLogin(e) {
+            e.preventDefault();
+            const val = document.getElementById('login-prof').value;
+
+            if (val === 'outro') {
+                const nome = document.getElementById('custom-prof-nome').value.trim();
+                const mat = document.getElementById('custom-prof-materia').value.trim();
+                if (!nome || !mat) {
+                    notificar("Preencha seu nome e sua disciplina!");
+                    return;
+                }
+                professorAtual = { nome: nome, materia: mat };
+            } else {
+                const partes = val.split('|');
+                professorAtual = { nome: partes[0], materia: partes[1] };
+            }
+
+            document.getElementById('info-prof-logado').innerText = `Logado como: ${professorAtual.nome} (${professorAtual.materia})`;
+            document.getElementById('box-nome-prof').innerText = professorAtual.nome;
+            document.getElementById('box-materia-prof').innerText = professorAtual.materia;
+
+            const cursoMap = { TDS: 'TDS (Programação)', LOG: 'LOG (Logística)', ADM: 'ADM (Administração)', TODOS: 'Todos os Cursos (Base Comum)' };
+            document.getElementById('box-curso-prof').innerText = cursoMap[obterCursoDaMateria(professorAtual.materia)];
+            atualizarSelectTurmasProfessor();
+
+            document.getElementById('tela-login').classList.add('hidden');
+            document.getElementById('painel-sistema').classList.remove('hidden');
+            chamarAPI('/api/dados');
+            notificar(`Bem-vindo(a), ${professorAtual.nome}!`);
+        }
+
+        function sairLogin() {
+            document.getElementById('painel-sistema').classList.add('hidden');
+            document.getElementById('tela-login').classList.remove('hidden');
+        }
+
+        function trocarAba(aba) {
+            document.getElementById('aba-aulas').classList.add('hidden');
+            document.getElementById('aba-apoio').classList.add('hidden');
+            document.getElementById('btn-tab-aulas').className = "px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition flex items-center gap-2";
+            document.getElementById('btn-tab-apoio').className = "px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition flex items-center gap-2";
+
+            document.getElementById('aba-' + aba).classList.remove('hidden');
+            document.getElementById('btn-tab-' + aba).className = "px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white shadow-sm transition flex items-center gap-2";
+        }
+
+        function renderizarComDados(db) {
+            const tbAulas = document.getElementById('tabela-aulas');
+            tbAulas.innerHTML = db.aulas.map(a => `
+                <tr class="hover:bg-slate-50/80">
+                    <td class="p-3"><span class="bg-indigo-50 text-indigo-700 border border-indigo-200 px-2.5 py-1 rounded-lg font-bold text-[11px]">${a.turma || 'Geral'}</span></td>
+                    <td class="p-3">
+                        <div class="font-bold text-slate-800">${a.materia}</div>
+                        <div class="text-[11px] text-slate-500">${a.professor || ''}</div>
+                    </td>
+                    <td class="p-3 text-slate-600">${a.data}</td>
+                    <td class="p-3">${a.itens.map(i => `<span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] mr-1 mb-1 border ${i.ok ? 'bg-emerald-50 text-emerald-700 border-emerald-200 line-through' : 'bg-slate-100 text-slate-700 border-slate-200'}">${i.nome}</span>`).join('')}</td>
+                    <td class="p-3 text-center"><button class="bg-rose-500 hover:bg-rose-600 text-white px-2.5 py-1 rounded-lg text-[11px] font-semibold transition" onclick="removerAula(${a.id})">Excluir</button></td>
+                </tr>
+            `).join('');
+
+            const tbRec = document.getElementById('tabela-recursos');
+            tbRec.innerHTML = db.recursos.map(r => `
+                <tr class="hover:bg-slate-50/80">
+                    <td class="p-3 font-bold text-slate-800">${r.nome}</td>
+                    <td class="p-3 text-slate-600">${r.tipo}</td>
+                    <td class="p-3"><span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${r.livre ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-800'}">${r.livre ? 'Disponível' : 'Emprestado'}</span></td>
+                </tr>
+            `).join('');
+
+            const tbPed = document.getElementById('tabela-pedidos');
+            if (db.pedidos.length === 0) {
+                tbPed.innerHTML = `<tr><td colspan="5" class="p-6 text-center text-slate-400">Nenhuma solicitação recebida ainda.</td></tr>`;
+            } else {
+                tbPed.innerHTML = db.pedidos.map(p => {
+                    let acao = '-';
+                    if (p.status === 'Aguardando') {
+                        acao = `<button class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg text-[11px] font-semibold transition" onclick="aprovarPedido(${p.id})">Aprovar Empréstimo</button>`;
+                    } else if (p.status === 'Emprestado') {
+                        acao = `<button class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded-lg text-[11px] font-semibold transition" onclick="devolverPedido(${p.id})">Registrar Devolução</button>`;
+                    }
+                    return `
+                        <tr class="hover:bg-slate-50/80">
+                            <td class="p-3 font-bold text-slate-800">#${p.id}</td>
+                            <td class="p-3 text-slate-700">${p.aluno}</td>
+                            <td class="p-3 font-medium text-slate-800">${p.recursoNome}</td>
+                            <td class="p-3 font-bold text-indigo-700">${p.status}</td>
+                            <td class="p-3">${acao}</td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+        }
+
+        async function cadastrarAula(e) {
+            e.preventDefault();
+            const turma = document.getElementById('turma-aula').value;
+            const data = document.getElementById('data-aula').value;
+            const raw = document.getElementById('materiais').value;
+            if (!raw.trim()) return;
+
+            await chamarAPI('/api/aulas/criar', {
+                turma: turma,
+                professor: professorAtual.nome,
+                materia: professorAtual.materia,
+                data: data,
+                itens: raw
+            });
+
+            document.getElementById('materiais').value = '';
+            notificar(`Materiais de ${professorAtual.materia} publicados para ${turma}!`);
+        }
+
+        async function removerAula(id) {
+            await chamarAPI('/api/aulas/excluir', { id: id });
+            notificar("Aula removida da lista.");
+        }
+
+        async function cadastrar
